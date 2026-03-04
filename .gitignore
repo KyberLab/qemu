@@ -2,6 +2,13 @@
 /build/
 /.cache/
 /.vscode/
+/dtc/
+/meson/
+/roms/sgabios/
+/slirp/
+/tests/fp/berkeley-softfloat-3/
+/tests/fp/berkeley-testfloat-3/
+/ui/keycodemapdb/
 *.pyc
 .sdk
 .stgit-*
