@@ -181,6 +181,9 @@ static const MemMapEntry base_memmap[] = {
     [VIRT_NVDIMM_ACPI] =        { 0x09090000, NVDIMM_ACPI_IO_LEN},
     [VIRT_PVTIME] =             { 0x090a0000, 0x00010000 },
     [VIRT_SECURE_GPIO] =        { 0x090b0000, 0x00001000 },
+    [VIRT_UART2] =              { 0x090c0000, 0x00001000 },
+    [VIRT_UART3] =              { 0x090d0000, 0x00001000 },
+    [VIRT_UART4] =              { 0x090e0000, 0x00001000 },
     [VIRT_MMIO] =               { 0x0a000000, 0x00000200 },
     /* ...repeating for a total of NUM_VIRTIO_TRANSPORTS, each of that size */
     [VIRT_PLATFORM_BUS] =       { 0x0c000000, 0x02000000 },
@@ -223,6 +226,9 @@ static const int a15irqmap[] = {
     [VIRT_GPIO] = 7,
     [VIRT_UART1] = 8,
     [VIRT_ACPI_GED] = 9,
+    [VIRT_UART2] = 10,
+    [VIRT_UART3] = 11,
+    [VIRT_UART4] = 12,
     [VIRT_MMIO] = 16, /* ...to 16 + NUM_VIRTIO_TRANSPORTS - 1 */
     [VIRT_GIC_V2M] = 48, /* ...to 48 + NUM_GICV2M_SPIS - 1 */
     [VIRT_SMMU] = 74,    /* ...to 74 + NUM_SMMU_IRQS - 1 */
@@ -928,6 +934,10 @@ static void create_uart(const VirtMachineState *vms, int uart,
     hwaddr base = vms->memmap[uart].base;
     hwaddr size = vms->memmap[uart].size;
     int irq = vms->irqmap[uart];
+
+    if(chr == NULL)
+        return;
+
     const char compat[] = "arm,pl011\0arm,primecell";
     const char clocknames[] = "uartclk\0apb_pclk";
     DeviceState *dev = qdev_new(TYPE_PL011);
@@ -958,7 +968,7 @@ static void create_uart(const VirtMachineState *vms, int uart,
     if (uart == VIRT_UART0) {
         qemu_fdt_setprop_string(ms->fdt, "/chosen", "stdout-path", nodename);
         qemu_fdt_setprop_string(ms->fdt, "/aliases", "serial0", nodename);
-    } else {
+    } else if (uart == VIRT_UART1) {
         qemu_fdt_setprop_string(ms->fdt, "/aliases", "serial1", nodename);
     }
     if (secure) {
@@ -2385,6 +2395,9 @@ static void machvirt_init(MachineState *machine)
     if (vms->secure) {
         create_uart(vms, VIRT_UART1, secure_sysmem, serial_hd(1), true);
     }
+   create_uart(vms, VIRT_UART2, sysmem, serial_hd(2), false);
+   create_uart(vms, VIRT_UART3, sysmem, serial_hd(3), false);
+   create_uart(vms, VIRT_UART4, sysmem, serial_hd(4), false);
 
     if (vms->secure) {
         create_secure_ram(vms, secure_sysmem, secure_tag_sysmem);
